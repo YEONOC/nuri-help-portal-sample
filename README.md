@@ -188,7 +188,7 @@ AI는 작업할 때마다 두 문서를 먼저 읽고, 문서에 없는 결정�
 node tools/check.mjs
 ```
 
-검사 스크립트를 돌린 뒤 브라우저에서 360px 폭, 다크 모드, 글자 크게, 인쇄, 키보드를 확인합니다(design.md 9장 점검표).
+검사 스크립트를 돌린 뒤 브라우저에서 360px 폭과 다크 모드를 확인하고,
 인쇄는 Chrome으로 실제 PDF를 만들어 확인했습니다.
 
 **역할 구분** — 날짜별 기록: [docs/ai-log.md](docs/ai-log.md), 개발 결정: [docs/decisions.md](docs/decisions.md)
