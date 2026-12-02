@@ -18,14 +18,23 @@
 
 ## 해결한 문제
 
-**1. 교육이 끝나면 지식이 흩어집니다**
-→ 모듈마다 단계별 사용법·업무 흐름도·FAQ를 두고, 검색·인쇄·글자 크게를 지원합니다.
+### 1. 교육이 끝나면 지식이 흩어집니다
 
-**2. 설정을 왜 그렇게 정했는지 한 사람만 압니다**
-→ 관리자 화면에 설정값과 이유를 함께 두고, 결정은 배경·결정·이유·요청자·반영일로 남깁니다.
+**문제** ERP 교육은 모듈마다 몇 번뿐이고, 들은 내용은 각자 메모로만 남습니다. 시간이 지나면 같은 질문이 담당자 한 사람에게 다시 몰립니다.<br>
+**해결** 모듈마다 단계별 사용법·업무 흐름도·FAQ를 두었습니다. 메뉴·버튼 이름은 화면 표기 그대로 보여 주고, 검색·인쇄·글자 크게를 지원합니다.<br>
+**볼 곳** [영업 주문](https://yeonoc.github.io/nuri-help-portal-sample/help/sales.html) · [재고 이동](https://yeonoc.github.io/nuri-help-portal-sample/help/inventory.html) · [용어집](https://yeonoc.github.io/nuri-help-portal-sample/glossary.html)
 
-**3. ERP가 하지 못하는 관리 업무가 엑셀로 남습니다**
-→ ERP는 주문 하나하나만 관리합니다. 계약 전체나 업체별 정산은 따로 엑셀로 맞추던 일을 도구 2개로 옮겼습니다.
+### 2. 설정을 왜 그렇게 정했는지 한 사람만 압니다
+
+**문제** 월마감 기준일이나 품번 규칙처럼 정해 둔 설정은 남아도, 왜 그렇게 정했는지는 정한 사람만 기억합니다. 그 사람이 없으면 아무도 설명하거나 바꾸지 못합니다.<br>
+**해결** 관리자 화면에 설정값과 이유를 함께 둡니다. 결정은 배경·결정·이유·요청자·반영일로 남기고, 바뀐 결정도 지우지 않고 "이전 결정"으로 접어 둡니다.<br>
+**볼 곳** [설정값](https://yeonoc.github.io/nuri-help-portal-sample/admin/index.html) · [결정 기록](https://yeonoc.github.io/nuri-help-portal-sample/admin/decisions.html)
+
+### 3. ERP가 하지 못하는 관리 업무가 엑셀로 남습니다
+
+**문제** ERP는 주문 하나하나만 관리합니다. 그래서 총량계약에서 계약 대비 얼마나 나갔는지, 임가공업체에 얼마를 더 내줘야 하는지는 따로 엑셀로 맞춰야 했습니다.<br>
+**해결** ERP에서 내려받은 파일을 올리면 계산하는 도구 2개를 만들었습니다. ERP는 바꾸지 않고, 입력 규칙(관리번호, 품목코드)만 하나씩 정했습니다.<br>
+**볼 곳** [총량계약 현황](https://yeonoc.github.io/nuri-help-portal-sample/tools-page/contract.html) · [임가공 관리](https://yeonoc.github.io/nuri-help-portal-sample/tools-page/subcontract.html)
 
 ---
 
