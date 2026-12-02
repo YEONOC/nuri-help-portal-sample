@@ -11,28 +11,47 @@
 
 제조업 현장에서 ERP를 처음 도입하면 교육은 몇 차례뿐이고, 그 내용은 담당자 개인 메모나 구두 전달로만 이어지는 경우가 많습니다. 이 프로젝트는 그런 상황에서 발생하는 세 가지 문제를 다루는 사내 도움말 포털입니다.
 
-| 문제 | 해결 방법 |
-|---|---|
-| 교육 후 지식이 흩어짐 | 모듈별 단계별 도움말 — 언제든 찾아볼 수 있음 |
-| 설정 이유가 한 사람에게만 있음 | 관리자 화면에 설정값·결정 이유를 함께 보관 |
-| ERP가 지원하지 않는 관리 업무 | ERP는 주문 단위로만 관리함. 총량계약은 관리번호로 주문을 묶어 계약별 나간 양·남은 양을, 임가공은 받은 원료 × 회수율로 업체별 남은 지급 의무량을 보여 주는 도구 |
+**1. 교육 후 지식이 흩어짐**
+→ 모듈별·단계별 도움말로 언제든 다시 찾아볼 수 있게 했습니다.
+
+**2. 설정 이유가 한 사람에게만 있음**
+→ 관리자 화면에 설정값과 "왜 그렇게 정했는지"를 함께 남깁니다.
+
+**3. ERP가 지원하지 않는 관리 업무**
+→ ERP는 주문 단위로만 관리합니다. 그래서 두 가지 도구를 더했습니다.
+- **총량계약:** 관리번호로 주문을 묶어 계약별 나간 양·남은 양을 봅니다.
+- **임가공:** 받은 원료 × 회수율로 업체별 남은 지급 의무량을 봅니다.
 
 ---
 
 ## 화면 구성
 
-| 화면 | 경로 | 설명 |
-|---|---|---|
-| 메인 | [index.html](index.html) | 모듈 선택, 검색 |
-| 영업 주문 | [help/sales.html](help/sales.html) | 주문 등록·출고·총량계약 확인 |
-| 구매 발주 | [help/purchase.html](help/purchase.html) | 발주 등록·입고 처리 |
-| 재고 이동 | [help/inventory.html](help/inventory.html) | 창고 이동·월마감 |
-| 전자결재 | [help/approval.html](help/approval.html) | 기안·결재 처리 |
-| 용어집 | [glossary.html](glossary.html) | 업무 용어 정의 |
-| 총량계약 현황 | [tools-page/contract.html](tools-page/contract.html) | 계약 CSV + 주문현황·출고현황 CSV → 계약별·계열별 나간 양·남은 양·매출 추정, 확인할 것, 계약 정산 |
-| 임가공 관리 | [tools-page/subcontract.html](tools-page/subcontract.html) | 업체·품목코드·연도별 회수율 설정 + 입고현황·출고 CSV → 업체별 남은 지급 의무량, 월별 선입선출 차감 |
-| 관리자 — 설정값 | [admin/index.html](admin/index.html) | ERP 설정값·미확정 항목 |
-| 관리자 — 결정 기록 | [admin/decisions.html](admin/decisions.html) | 배경·결정·이유 카드 |
+화면 이름을 누르면 배포된 사이트에서 바로 열립니다.
+
+**직원용 도움말**
+
+| 화면 | 내용 |
+|---|---|
+| [메인](https://yeonoc.github.io/nuri-help-portal-sample/) | 모듈 선택, 검색 |
+| [영업 주문](https://yeonoc.github.io/nuri-help-portal-sample/help/sales.html) | 주문 등록 · 출고 · 총량계약 현황 확인 |
+| [구매 발주](https://yeonoc.github.io/nuri-help-portal-sample/help/purchase.html) | 발주 등록 · 입고 처리 |
+| [재고 이동](https://yeonoc.github.io/nuri-help-portal-sample/help/inventory.html) | 창고 이동 · 월마감 · 임가공 지급 확인 |
+| [전자결재](https://yeonoc.github.io/nuri-help-portal-sample/help/approval.html) | 기안 · 결재 처리 |
+| [용어집](https://yeonoc.github.io/nuri-help-portal-sample/glossary.html) | 업무 용어 정의 |
+
+**업무 도구**
+
+| 화면 | 내용 |
+|---|---|
+| [총량계약 현황](https://yeonoc.github.io/nuri-help-portal-sample/tools-page/contract.html) | 계약별·계열별 나간 양 · 남은 양 · 매출 추정<br>확인할 것, 계약 정산, 삭제된 계약 되살리기 |
+| [임가공 관리](https://yeonoc.github.io/nuri-help-portal-sample/tools-page/subcontract.html) | 업체별 남은 지급 의무량, 월별 선입선출 차감<br>업체·품목코드·연도별 회수율 설정과 변경 이력 |
+
+**관리자**
+
+| 화면 | 내용 |
+|---|---|
+| [설정값](https://yeonoc.github.io/nuri-help-portal-sample/admin/index.html) | ERP 설정값 · 미확정 항목 |
+| [결정 기록](https://yeonoc.github.io/nuri-help-portal-sample/admin/decisions.html) | 배경 · 결정 · 이유 카드, 이전 결정 |
 
 ### 대조 도구 — 바로 보기
 
@@ -105,14 +124,14 @@ Pretendard(OFL 라이선스)가 로컬에 없으면 시스템 글꼴로 자동 �
 | 항목 | 실무 | 이 견본 |
 |---|---|---|
 | 서버 | 사내 웹서버 | 없음 (GitHub Pages) |
-| 콘텐츠 저장 | 서버 파일·DB | JSON 파일 (저장소에 함께) |
-| 접근 제한 | 사내망 IP 제한 또는 로그인 | 없음 (URL을 알면 접근 가능) |
-| CSV 처리 | 서버에서 처리, 결과 저장 | 브라우저에서 처리, 저장 없음 |
-| 도구 설정·계약·ERP 자료 | 서버에 저장, 담당자끼리 공유 | 이 브라우저의 `localStorage`, 사람·PC마다 따로 |
-| 계약 등록 | 고객 PO 문서에서 자동으로 채움 | 계약 CSV 올리기 (문서 읽기는 외부 라이브러리가 필요해 제외) |
-| 변경 기록·동시 수정 | 고치기 전·후, 이름, PC 정보를 남기고 동시 수정을 막음 | 회수율 변경 이력과 계약 되살리기만 (브라우저 안에서) |
-| 보관 | 자동 백업 + 정기적으로 엑셀 내려받아 보관 | 없음 (브라우저 데이터) |
-| 백업 | 서버 자동 백업 | 저장소 커밋 이력 |
+| 콘텐츠 | 서버 파일·DB | 저장소의 JSON 파일 |
+| 접근 제한 | 사내망 제한 또는 로그인 | 없음 |
+| 도구 자료 | 서버에 저장, 담당자끼리 공유 | 이 브라우저에만 (`localStorage`) |
+| 계약 등록 | 고객 PO 문서에서 자동으로 채움 | 계약 CSV 올리기 |
+| 변경 기록 | 전·후 값, 이름, PC 정보 + 동시 수정 막기 | 회수율 이력, 계약 되살리기만 |
+| 백업 | 서버 자동 백업 + 정기 내려받기 | 저장소 커밋 이력 (도구 자료는 없음) |
+
+계약 문서 자동 채우기는 외부 라이브러리가 필요해서, 변경 기록·동시 수정 막기는 서버가 필요해서 견본에서 뺐습니다.
 
 ---
 
@@ -137,11 +156,18 @@ Pretendard(OFL 라이선스)가 로컬에 없으면 시스템 글꼴로 자동 �
 
 **역할 구분** — 상세 내역: [docs/ai-log.md](docs/ai-log.md)
 
-| 구분 | 내용 |
-|---|---|
-| 내가 결정 | 1차 범위 8단계 계획, 검사 항목 선정, 설계 판단 7개, 실무 경험을 바탕으로 한 총량계약·임가공 업무 구조와 화면 구성(가상 정보로 바꿔 반영), 도구 2개로 정리, 삭제 복구·회수율 이력, ERP 자료 쌓기 |
-| AI가 제안·내가 채택 | 렌더러 패턴(HTML 셸 + JSON 콘텐츠 분리), 검색 결과 경로·굵은 강조, 도구 탭 화면 구성(목업 4차까지 검토), 점검표 검사 후 수정안(다크 모드 인쇄 등), 가상화 대응표와 도구 목업 |
-| AI가 구현 | HTML·CSS·JS 코드, 검사 스크립트, 데이터 JSON, 견본 CSV |
+**내가 결정**
+- 1차 범위 8단계 계획, 검사 항목 선정, 설계 판단 7개
+- 실무 경험을 바탕으로 한 총량계약·임가공 업무 구조와 화면 구성 (가상 정보로 바꿔 반영)
+- 도구 2개로 정리, 삭제 복구·회수율 이력, ERP 자료 쌓기
+
+**AI가 제안 · 내가 채택**
+- 렌더러 패턴 (HTML 셸 + JSON 콘텐츠 분리), 검색 결과 경로·굵은 강조
+- 도구 탭 화면 구성 (목업 4차까지 검토), 가상화 대응표와 도구 목업
+- 점검표 검사 후 수정안 (다크 모드 인쇄 등)
+
+**AI가 구현**
+- HTML·CSS·JS 코드, 검사 스크립트, 데이터 JSON, 견본 CSV
 
 **검사 순서 (변경 후마다)**
 
