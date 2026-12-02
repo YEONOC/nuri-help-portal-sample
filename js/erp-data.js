@@ -85,16 +85,26 @@
     });
   }
 
-  /* [영업관리 › 출고현황]: 주문번호, 출고일, 출고수량(kg). 한 주문이 여러 번 나가면 마지막 출고일을 씀 */
+  /* [영업관리 › 출고현황]: 출고번호, 출고일, 주문번호, 품목코드, 출고수량(kg). 한 줄 = 출고 한 건.
+     총량 수주 하나를 매일 나눠 출고하고 형태(품목코드)는 날마다 달라질 수 있어서, 출고 줄의 품목코드로 셈 */
   function parseShipmentsCsv(text) {
     var csv = parseCsv(text), h = csv.header;
-    var c = { no: findCol(h, ['주문번호'], 0), date: findCol(h, ['출고일'], 1), qty: findCol(h, ['출고수량', '수량'], 2) };
+    var c = {
+      ship: findCol(h, ['출고번호'], 0), date: findCol(h, ['출고일'], 1), order: findCol(h, ['주문번호'], 2),
+      code: findCol(h, ['품목코드', '품번'], 3), qty: findCol(h, ['출고수량', '수량'], 4)
+    };
     return csv.rows.map(function (r) {
-      var s = { line: r.line, no: r.cols[c.no] || '', date: normDate(r.cols[c.date]), qty: parseQty(r.cols[c.qty]) };
-      s.bad = !s.no || !s.date;
+      var s = {
+        line: r.line, ship: r.cols[c.ship] || '', date: normDate(r.cols[c.date]), order: r.cols[c.order] || '',
+        code: r.cols[c.code] || '', qty: parseQty(r.cols[c.qty])
+      };
+      s.bad = !s.ship || !s.date || !s.order || !s.code || s.qty === null;
       return s;
     });
   }
+
+  /* 품목코드 끝 두 자리: 01 = 일반 제품, 02 = 임가공 전용 */
+  function isSubcontractCode(code) { return /02$/.test(String(code || '').trim()); }
 
   /* [구매관리 › 입고현황]: 입고번호, 입고일, 품목코드, 입고수량(kg) */
   function parseInboundCsv(text) {
@@ -108,7 +118,9 @@
   }
 
   /* ── 저장소 ──────────────────────────────────────────── */
-  var KEYS = { orders: 'erp_orders', ships: 'erp_ships', inbound: 'erp_inbound' };
+  /* 출고는 한 줄씩 저장 (예전 erp_ships는 주문별 합계 형식이라 쓰지 않음) */
+  var KEYS = { orders: 'erp_orders', ships: 'erp_ship_lines', inbound: 'erp_inbound' };
+  var OLD_KEYS = ['erp_ships'];
 
   function emptyStore() { return { orders: {}, ships: {}, inbound: {} }; }
 
@@ -147,14 +159,9 @@
   }
 
   function mergeShipments(store, rows) {
-    var byNo = {}, good = [];
-    rows.forEach(function (r) {
-      if (r.bad) { good.push(r); return; }
-      if (!byNo[r.no]) { byNo[r.no] = { line: r.line, no: r.no, date: r.date, qty: 0, bad: false }; good.push(byNo[r.no]); }
-      if (r.date > byNo[r.no].date) byNo[r.no].date = r.date;
-      byNo[r.no].qty = round2(byNo[r.no].qty + (r.qty || 0));
+    return mergeInto(store.ships, rows, function (r) { return r.ship; }, function (r) {
+      return { ship: r.ship, date: r.date, order: r.order, code: r.code, qty: r.qty };
     });
-    return mergeInto(store.ships, good, function (r) { return r.no; }, function (r) { return { date: r.date, qty: r.qty }; });
   }
 
   function mergeInbound(store, rows) {
@@ -163,14 +170,34 @@
     });
   }
 
-  /* 주문의 출고일: 출고현황에 있으면 그 날짜, 없으면 납기일로 추정 */
-  function shipDate(store, order) {
-    var s = store.ships[order.no];
-    if (s && s.date) return { date: s.date, estimated: false };
-    return { date: order.dueDate, estimated: true };
+  function orderList(store) { return Object.keys(store.orders).map(function (k) { return store.orders[k]; }); }
+
+  /* 나간 양 목록: 출고현황에 줄이 있는 주문은 그 줄들(품목코드·날짜 그대로),
+     줄이 없는 주문은 주문현황의 출고수량 하나로 보고 출고일을 납기일로 추정 */
+  function shipmentLines(store) {
+    var byOrder = {}, lines = [];
+    Object.keys(store.ships).forEach(function (k) {
+      var s = store.ships[k];
+      (byOrder[s.order] = byOrder[s.order] || []).push(s);
+    });
+    Object.keys(byOrder).forEach(function (no) {
+      var o = store.orders[no];
+      byOrder[no].forEach(function (s) {
+        lines.push({ order: no, po: o ? o.po : '', code: s.code, qty: s.qty, date: s.date, estimated: false, noOrder: !o });
+      });
+    });
+    orderList(store).forEach(function (o) {
+      if (byOrder[o.no] || (o.shipped || 0) <= 0) return;
+      lines.push({ order: o.no, po: o.po, code: o.code, qty: o.shipped, date: o.dueDate, estimated: true, noOrder: false });
+    });
+    return lines;
   }
 
-  function orderList(store) { return Object.keys(store.orders).map(function (k) { return store.orders[k]; }); }
+  function clearAll() {
+    Object.keys(KEYS).map(function (k) { return KEYS[k]; }).concat(OLD_KEYS).forEach(function (key) {
+      try { root.localStorage.removeItem(key); } catch (e) { /* 무시 */ }
+    });
+  }
   function inboundList(store) { return Object.keys(store.inbound).map(function (k) { return store.inbound[k]; }); }
 
   var api = {
@@ -178,7 +205,8 @@
     parseOrdersCsv: parseOrdersCsv, parseShipmentsCsv: parseShipmentsCsv, parseInboundCsv: parseInboundCsv,
     emptyStore: emptyStore, load: load, save: save,
     mergeOrders: mergeOrders, mergeShipments: mergeShipments, mergeInbound: mergeInbound,
-    shipDate: shipDate, orderList: orderList, inboundList: inboundList, KEYS: KEYS
+    orderList: orderList, inboundList: inboundList, shipmentLines: shipmentLines,
+    isSubcontractCode: isSubcontractCode, clearAll: clearAll, KEYS: KEYS
   };
   root.ErpData = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

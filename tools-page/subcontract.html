@@ -47,9 +47,9 @@
 
     <main class="main-content" id="main-content" tabindex="-1">
       <h1>임가공 관리</h1>
-      <p class="intro-text">임가공업체에서 받은 원료에 회수율을 곱해 업체에 줘야 할 제품 무게(지급 의무량)를 구하고,
-        나간 제품을 가장 오래된 달부터 차감해 업체별 남은 양을 봐요. 올린 파일의 원본은 바꾸지 않아요.</p>
-      <p>주문·출고 자료는 <a href="contract.html">총량계약 현황</a>과 함께 써요. 여기 등록한 제품 코드의 출고만 임가공으로 계산해요.</p>
+      <p class="intro-text">임가공은 계약 형식만 임가공이고, ERP에서는 일반 매입(원재료 입고)과 매출(제품 출고)로 처리돼요.
+        그래서 임가공 건만 모아 업체별로 받은 원재료와 보낸 제품을 각각 집계해요. 올린 파일의 원본은 바꾸지 않아요.</p>
+      <p>주문·출고 자료는 <a href="contract.html">총량계약 현황</a>과 함께 써요. 같은 출고 파일에서 임가공 전용 품목(끝자리 02)만 여기서 집계해요.</p>
 
       <div class="btn-row no-print">
         <button type="button" class="btn btn--secondary" id="btn-sample">견본 데이터 채우기</button>
@@ -79,8 +79,8 @@
           <button type="submit" class="btn btn--secondary btn--small">업체 추가</button>
         </form>
 
-        <h2>원료 품목 코드</h2>
-        <p class="hint">업체에서 받는 원료의 품목 코드예요. 품목 코드 하나는 한 업체에만 속해요.</p>
+        <h2>원재료 품목 코드</h2>
+        <p class="hint">업체에서 받는(매입하는) 원재료의 품목 코드예요. 품목 코드 하나는 한 업체에만 속해요.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>품목 코드</th><th>품목명</th><th>업체</th><th><span class="sr-only">지우기</span></th></tr></thead>
@@ -91,34 +91,11 @@
           <label>품목 코드 <input type="text" class="field" id="raw-code" autocomplete="off"></label>
           <label>품목명 <input type="text" class="field" id="raw-name" autocomplete="off"></label>
           <label>업체 <select class="field" id="raw-vendor"></select></label>
-          <button type="submit" class="btn btn--secondary btn--small">원료 코드 추가</button>
+          <button type="submit" class="btn btn--secondary btn--small">원재료 코드 추가</button>
         </form>
-
-        <h2>회수율 (원료 코드별 · 연도별)</h2>
-        <p class="hint">받은 해의 회수율로 줘야 할 양을 계산해요. 값을 고치면 그해 줘야 할 양을 다시 계산하고 아래 이력에 남겨요.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>원료 코드</th><th>업체</th><th>연도</th><th class="num">회수율(%)</th><th><span class="sr-only">지우기</span></th></tr></thead>
-            <tbody id="rate-body"></tbody>
-          </table>
-        </div>
-        <form class="add-form no-print" id="form-rate">
-          <label>원료 코드 <select class="field" id="rate-code"></select></label>
-          <label>연도 <input type="number" class="field field--num" id="rate-year" min="2000" max="2100" step="1"></label>
-          <label>회수율(%) <input type="number" class="field field--num" id="rate-value" min="0" max="100" step="0.1"></label>
-          <button type="submit" class="btn btn--secondary btn--small">회수율 추가</button>
-        </form>
-
-        <h3>회수율 변경 이력</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>바꾼 날</th><th>원료 코드</th><th>연도</th><th class="num">전(%)</th><th class="num">후(%)</th></tr></thead>
-            <tbody id="history-body"></tbody>
-          </table>
-        </div>
 
         <h2>제품 품목 코드 (임가공 전용)</h2>
-        <p class="hint">업체에 내주는 제품의 품목 코드예요. 이 코드의 출고는 총량계약 현황에서 빠지고 여기서 계산해요.</p>
+        <p class="hint">업체에 보내는 제품의 임가공 전용 품목 코드예요. 끝자리가 02여야 해요. 생산에서는 일반 제품과 구분 없이 만들고, 출고할 때만 이 코드로 내보내요.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>품목 코드</th><th>품목명</th><th>업체</th><th><span class="sr-only">지우기</span></th></tr></thead>
@@ -140,8 +117,8 @@
           <span class="callout__icon" aria-hidden="true">ℹ</span>
           <div class="callout__body">
             <strong class="callout__title">올리는 파일</strong>
-            <p>[구매관리 › 입고현황]: <code>입고번호</code>, <code>입고일</code>, <code>품목코드</code>, <code>입고수량(kg)</code> — 등록된 원료 코드만 업체·월별로 잡아요.
-              [영업관리 › 주문현황]·[영업관리 › 출고현황]은 총량계약 현황과 같은 파일이에요. 어느 화면에서 올려도 같이 반영돼요.
+            <p>[구매관리 › 입고현황]: <code>입고번호</code>, <code>입고일</code>, <code>품목코드</code>, <code>입고수량(kg)</code> — 등록된 원재료 코드의 매입만 업체·월별로 모아요.
+              [영업관리 › 주문현황]·[영업관리 › 출고현황]은 총량계약 현황과 같은 파일이에요. 한 번 올리면 끝자리 02 출고는 임가공으로, 나머지는 총량계약으로 함께 처리돼요.
               올릴 때마다 쌓이고, 같은 번호는 새 값으로 바꿔요.
               <a href="../data/samples/erp-inbound-sample.csv" download>입고현황 견본</a> ·
               <a href="../data/samples/erp-orders-sample.csv" download>주문현황 견본</a> ·
@@ -167,8 +144,8 @@
         <div id="status-stats"></div>
         <div id="vendor-cards"></div>
         <div id="vendor-detail" aria-live="polite"></div>
-        <p class="hint">월별 지급 의무량 = 그 달 받은 원료(코드별) × 그해 회수율의 합이에요.
-          나간 제품은 가장 오래된 달의 남은 양부터 차감해요(선입선출).</p>
+        <p class="hint">받은 원재료와 보낸 제품은 서로 빼지 않고 각각 합계로 보여 줘요. 받은 원재료와 보낸 제품의 계열은 다를 수 있어요.
+          임가공 전용 품목은 출고 때 마이너스 재고가 생기므로, 매월 마감 때 그달 보낸 양만큼 재고 이동으로 0을 맞춰요.</p>
       </div>
     </main>
   </div>

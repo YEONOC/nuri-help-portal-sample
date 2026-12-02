@@ -33,12 +33,8 @@
   }
   function save() { setJson(K.ctCodes, state.codes); setJson(K.ctContracts, state.contracts); }
 
-  /* 임가공 관리에 등록된 제품 코드는 총량계약 계산에서 뺌 */
-  function subcontractCodes() {
-    return getJson(K.skPrd, []).map(function (c) { return (c.code || '').trim(); }).filter(Boolean);
-  }
   function runCompute() {
-    return C.compute({ contracts: state.contracts, codes: state.codes, excludeCodes: subcontractCodes(), month: today().slice(0, 7) }, store);
+    return C.compute({ contracts: state.contracts, codes: state.codes, month: today().slice(0, 7) }, store);
   }
 
   function readFile(file, onText, msgEl) {
@@ -208,10 +204,10 @@
   function renderErpSummary() {
     var res = runCompute(), c = res.counts;
     $('erp-summary').innerHTML = '<h2>쌓인 자료</h2><div class="stat-grid">' +
-      statCard('주문', fmt(Object.keys(store.orders).length) + '건') + statCard('출고일', fmt(Object.keys(store.ships).length) + '건') +
-      statCard('총량계약에 반영', fmt(c.used) + '건') + statCard('임가공으로 보냄', fmt(c.subcontract) + '건') + '</div>' +
+      statCard('수주', fmt(Object.keys(store.orders).length) + '건') + statCard('출고', fmt(Object.keys(store.ships).length) + '건') +
+      statCard('총량계약에 반영', fmt(c.used) + '건') + statCard('임가공 출고(끝자리 02)', fmt(c.subcontract) + '건') + '</div>' +
       (c.nomatch + c.unknownCode + c.noFamily
-        ? '<p class="hint">반영하지 못한 주문 ' + (c.nomatch + c.unknownCode + c.noFamily) + '건은 "확인할 것" 탭에서 볼 수 있어요.</p>' : '');
+        ? '<p class="hint">반영하지 못한 출고 ' + (c.nomatch + c.unknownCode + c.noFamily) + '건은 "확인할 것" 탭에서 볼 수 있어요.</p>' : '');
   }
 
   /* ── 현황 ────────────────────────────────────────────── */
@@ -253,8 +249,8 @@
           '<td>' + lineStatus(l) + '</td></tr>';
       }).join('');
       var notes = [];
-      if (open) notes.push('아직 나가지 않은 주문 ' + open + '건');
-      if (est) notes.push('출고일을 납기일로 추정한 주문 ' + est + '건');
+      if (open) notes.push('아직 출고가 없는 수주 ' + open + '건');
+      if (est) notes.push('출고일을 납기일로 추정한 수주 ' + est + '건');
       return '<div class="group-card"><div class="group-card__head"><h3>' + esc(r.customer + ' · ' + r.no) + '</h3>' + chip(lv[0], lv[1]) + '</div>' +
         '<div class="table-wrap"><table><thead><tr><th>계열</th><th>납품월</th><th class="num">계약(kg)</th><th class="num">나간(kg)</th>' +
         '<th class="num">남은(kg)</th><th class="num">단가(원)</th><th class="num">매출 추정(원)</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody>' +
@@ -270,20 +266,20 @@
   function renderCheck(res) {
     var k = res.check, html = '';
     html += callout('warn', '⚠', '계약에 없는 관리번호', Object.keys(k.nomatch).map(function (no) {
-      return no + ' — 주문 ' + k.nomatch[no].orders + '건 (나간 ' + fmt(k.nomatch[no].qty) + ' kg). 계약을 등록하거나 주문의 관리번호를 고쳐 주세요.';
+      return no + ' — 수주 ' + k.nomatch[no].orders + '건 (나간 ' + fmt(k.nomatch[no].qty) + ' kg). 계약을 등록하거나 수주의 관리번호를 고쳐 주세요.';
     }));
     html += callout('warn', '⚠', '등록되지 않은 품목코드', Object.keys(k.unknownCode).map(function (code) {
-      return code + ' — 주문 ' + k.unknownCode[code] + '건. 설정 탭에 계열과 함께 적어 주세요. 임가공 제품이면 임가공 관리에 등록해 주세요.';
+      return code + ' — 출고 ' + k.unknownCode[code] + '건. 설정 탭에 계열과 함께 적어 주세요. 일반 제품은 끝자리 01, 임가공 전용은 끝자리 02예요.';
     }));
     html += callout('warn', '⚠', '계약에 없는 계열', k.noFamily.map(function (x) {
-      return x.no + ' — 주문 ' + x.order + '의 ' + x.family + '이 계약에 없어요.';
+      return x.no + ' — 수주 ' + x.order + '의 출고 품목(' + x.family + ')이 계약에 없어요.';
     }));
     html += callout('warn', '⚠', '단가 없음', k.noPrice.map(function (x) {
       return x.customer + ' · ' + x.no + ' ' + x.family + ' — 단가가 없어 매출을 추정하지 못했어요.' +
         (x.noteHasNumber ? ' 비고에 숫자가 있어요. 단가를 계약에 적어 주세요.' : '');
     }));
     html += callout('info', 'ℹ', '출고일 추정', k.estimated.map(function (x) {
-      return x.no + ' — 주문 ' + x.order + '는 출고현황에 없어 납기일 ' + x.date + '를 출고일로 추정했어요.';
+      return x.no + ' — 수주 ' + x.order + '는 출고현황에 출고 줄이 없어 납기일 ' + x.date + '를 출고일로 추정했어요.';
     }));
     $('check-box').innerHTML = html || '<p class="empty-cell">확인할 것이 없어요.</p>';
     var n = Object.keys(k.nomatch).length + Object.keys(k.unknownCode).length + k.noFamily.length + k.noPrice.length;

@@ -47,9 +47,9 @@
 
     <main class="main-content" id="main-content" tabindex="-1">
       <h1>총량계약 현황</h1>
-      <p class="intro-text">고객사와 계열별 총량으로 맺은 계약을 관리번호(고객 PO 번호)로 ERP 주문과 묶어,
-        계약별 나간 양·남은 양·매출 추정을 봐요. 올린 파일의 원본은 바꾸지 않아요.</p>
-      <p>임가공 제품 출고는 같은 파일에서 자동으로 빠지고 <a href="subcontract.html">임가공 관리</a>에서 계산해요.</p>
+      <p class="intro-text">ERP에는 총량계약 개념이 없고, 출고가 시작된 수주는 품목·수량을 고칠 수 없어요.
+        그래서 관리번호(고객 PO 번호)로 수주·출고를 계약에 묶어 계약별 나간 양·남은 양·매출 추정을 봐요. 올린 파일의 원본은 바꾸지 않아요.</p>
+      <p>같은 출고 파일에서 임가공 전용 품목(끝자리 02)은 자동으로 빠지고 <a href="subcontract.html">임가공 관리</a>에서 집계해요.</p>
 
       <div class="btn-row no-print">
         <button type="button" class="btn btn--secondary" id="btn-sample">견본 데이터 채우기</button>
@@ -69,7 +69,7 @@
       <!-- 설정 -->
       <div class="tool-panel" role="tabpanel" id="panel-codes" aria-labelledby="tab-codes" hidden>
         <h2>품목 코드</h2>
-        <p class="hint">형태마다 품목 코드가 달라요. 코드마다 계열을 적으면, 주문을 계약의 같은 계열에 더해요.</p>
+        <p class="hint">형태(가·나)마다 품목 코드가 달라요. 일반 제품은 끝자리 01이에요. 코드마다 계열을 적으면, 그 코드로 나간 출고를 계약의 같은 계열에 더해요.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>품목 코드</th><th>품목명</th><th>계열</th><th><span class="sr-only">지우기</span></th></tr></thead>
@@ -122,10 +122,11 @@
           <span class="callout__icon" aria-hidden="true">ℹ</span>
           <div class="callout__body">
             <strong class="callout__title">올리는 파일</strong>
-            <p>[영업관리 › 주문현황]: <code>주문번호</code>, <code>관리번호</code>, <code>품목코드</code>, <code>주문일</code>, <code>납기일</code>,
+            <p>[영업관리 › 주문현황](수주): <code>주문번호</code>, <code>관리번호</code>, <code>품목코드</code>, <code>주문일</code>, <code>납기일</code>,
               <code>주문수량(kg)</code>, <code>출고수량(kg)</code>.
-              [영업관리 › 출고현황]: <code>주문번호</code>, <code>출고일</code>, <code>출고수량(kg)</code> — 출고일을 채워요. 없으면 납기일로 추정해요.
-              올릴 때마다 쌓이고, 같은 주문번호는 새 값으로 바꿔요. 임가공 관리와 같은 자료를 써요.
+              [영업관리 › 출고현황]: <code>출고번호</code>, <code>출고일</code>, <code>주문번호</code>, <code>품목코드</code>, <code>출고수량(kg)</code> — 한 줄이 출고 한 건이에요.
+              출고 줄이 없는 수주는 주문현황의 출고수량을 쓰고 출고일을 납기일로 추정해요.
+              올릴 때마다 쌓이고(지난 내역 보존), 같은 주문번호·출고번호는 새 값으로 바꿔요. 임가공 관리와 같은 자료를 써요.
               <a href="../data/samples/erp-orders-sample.csv" download>주문현황 견본</a> ·
               <a href="../data/samples/erp-shipments-sample.csv" download>출고현황 견본</a></p>
           </div>

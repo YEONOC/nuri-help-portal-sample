@@ -46,12 +46,10 @@
     return m;
   }
 
-  /* settings: { contracts, codes[{code, family}], excludeCodes[], month: 'YYYY-MM' } */
+  /* settings: { contracts, codes[{code, family}], month: 'YYYY-MM' } */
   function compute(settings, store) {
     var family = {};
     (settings.codes || []).forEach(function (c) { if (c.code) family[c.code.trim()] = (c.family || '').trim(); });
-    var exclude = {};
-    (settings.excludeCodes || []).forEach(function (c) { exclude[c] = true; });
     var month = settings.month || '';
 
     var active = (settings.contracts || []).filter(function (c) { return !c.deleted; });
@@ -71,41 +69,56 @@
     var check = { nomatch: {}, unknownCode: {}, noFamily: [], noPrice: [], estimated: [] };
     var counts = { total: 0, used: 0, subcontract: 0, nomatch: 0, unknownCode: 0, noFamily: 0 };
 
-    E.orderList(store).forEach(function (o) {
+    function nomatchOf(po) {
+      var key = po || '(관리번호 없음)';
+      if (!check.nomatch[key]) check.nomatch[key] = { orders: 0, qty: 0 };
+      return check.nomatch[key];
+    }
+    function lineOf(r, code) {
+      var fam = family[code];
+      return r.lines.filter(function (l) { return l.family === fam; })[0];
+    }
+
+    /* 나간 양: 출고 줄마다 품목코드로 계열을 찾아 계약에 더함. 끝자리 02(임가공 전용)는 임가공 관리에서 집계 */
+    var shippedOrders = {};
+    E.shipmentLines(store).forEach(function (s) {
       counts.total++;
-      if (exclude[o.code]) { counts.subcontract++; return; }
-      if (!family.hasOwnProperty(o.code)) {
+      shippedOrders[s.order] = true;
+      if (E.isSubcontractCode(s.code)) { counts.subcontract++; return; }
+      if (!family.hasOwnProperty(s.code)) {
         counts.unknownCode++;
-        check.unknownCode[o.code] = (check.unknownCode[o.code] || 0) + 1;
+        check.unknownCode[s.code] = (check.unknownCode[s.code] || 0) + 1;
         return;
       }
-      var r = byNo[o.po];
+      var r = byNo[s.po];
       if (!r) {
         counts.nomatch++;
-        var key = o.po || '(빈칸)';
-        if (!check.nomatch[key]) check.nomatch[key] = { orders: 0, qty: 0 };
-        check.nomatch[key].orders++;
-        check.nomatch[key].qty = round2(check.nomatch[key].qty + (o.shipped || 0));
+        var nm = nomatchOf(s.noOrder ? '' : s.po);
+        nm.qty = round2(nm.qty + s.qty);
         return;
       }
-      var fam = family[o.code];
-      var line = r.lines.filter(function (l) { return l.family === fam; })[0];
+      var line = lineOf(r, s.code);
       if (!line) {
         counts.noFamily++;
-        check.noFamily.push({ no: o.po, order: o.no, family: fam || '(계열 없음)' });
+        check.noFamily.push({ no: s.po, order: s.order, family: family[s.code] || '(계열 없음)' });
         return;
       }
       counts.used++;
-      line.orders++;
-      if ((o.shipped || 0) > EPS) {
-        line.shipped = round2(line.shipped + o.shipped);
-        if (E.shipDate(store, o).estimated) {
-          line.estimated++;
-          check.estimated.push({ no: o.po, order: o.no, date: o.dueDate });
-        }
-      } else {
-        line.openOrders++;
+      line.shipped = round2(line.shipped + s.qty);
+      if (s.estimated) {
+        line.estimated++;
+        check.estimated.push({ no: s.po, order: s.order, date: s.date });
       }
+    });
+
+    /* 수주 기준: 계약에 없는 관리번호, 아직 나가지 않은 수주 */
+    E.orderList(store).forEach(function (o) {
+      if (E.isSubcontractCode(o.code)) return;
+      var r = byNo[o.po];
+      if (!r) { nomatchOf(o.po).orders++; return; }
+      if (shippedOrders[o.no]) return;
+      var line = lineOf(r, o.code);
+      if (line) line.openOrders++;
     });
 
     var totals = { qty: 0, shipped: 0, remain: 0, sales: 0 };

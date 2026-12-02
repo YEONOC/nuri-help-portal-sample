@@ -4,34 +4,29 @@
 
   var KEYS = {
     ctCodes: 'ct_codes', ctContracts: 'ct_contracts',
-    skVendors: 'sk_vendors', skRaw: 'sk_raw', skPrd: 'sk_prd', skRates: 'sk_rates', skHistory: 'sk_history'
+    skVendors: 'sk_vendors', skRaw: 'sk_raw', skPrd: 'sk_prd'
   };
+  /* 예전 임가공 회수율·이력 저장 이름. 지금은 쓰지 않고 지울 때만 함께 지움 */
+  var OLD_KEYS = ['sk_rates', 'sk_history'];
 
+  /* 품목코드 끝 두 자리: 01 = 일반 제품, 02 = 임가공 전용 */
   var SETTINGS = {
     ctCodes: [
-      { code: 'NR-01-0001', name: '합금 소재 A형 · 형태 가', family: 'A형 계열' },
-      { code: 'NR-01-0002', name: '합금 소재 A형 · 형태 나', family: 'A형 계열' },
-      { code: 'NR-02-0001', name: '합금 소재 B형 · 형태 가', family: 'B형 계열' },
-      { code: 'NR-02-0002', name: '합금 소재 B형 · 형태 나', family: 'B형 계열' }
+      { code: 'NR-01-0101', name: '합금 소재 A형 · 형태 가', family: 'A형 계열' },
+      { code: 'NR-01-0201', name: '합금 소재 A형 · 형태 나', family: 'A형 계열' },
+      { code: 'NR-02-0101', name: '합금 소재 B형 · 형태 가', family: 'B형 계열' },
+      { code: 'NR-02-0201', name: '합금 소재 B형 · 형태 나', family: 'B형 계열' }
     ],
     skVendors: [{ name: '임가공업체 P' }, { name: '임가공업체 Q' }],
     skRaw: [
-      { code: 'NR-90-0001', name: '원료 S1', vendor: '임가공업체 P' },
-      { code: 'NR-90-0002', name: '원료 S2', vendor: '임가공업체 P' },
-      { code: 'NR-91-0001', name: '원료 S1', vendor: '임가공업체 Q' }
+      { code: 'NR-90-0101', name: '원료 S1', vendor: '임가공업체 P' },
+      { code: 'NR-90-0201', name: '원료 S2', vendor: '임가공업체 P' },
+      { code: 'NR-91-0101', name: '원료 S1', vendor: '임가공업체 Q' }
     ],
     skPrd: [
-      { code: 'NR-01-9001', name: '합금 소재 A형 (임가공)', vendor: '임가공업체 P' },
-      { code: 'NR-02-9001', name: '합금 소재 B형 (임가공)', vendor: '임가공업체 Q' }
-    ],
-    skRates: [
-      { code: 'NR-90-0001', year: '2025', r: 84 },
-      { code: 'NR-90-0001', year: '2026', r: 85 },
-      { code: 'NR-90-0002', year: '2026', r: 78 },
-      { code: 'NR-91-0001', year: '2026', r: 80 }
-    ],
-    skHistory: [
-      { at: '2026-03-02', code: 'NR-90-0001', year: '2026', before: 83, after: 85 }
+      { code: 'NR-01-0102', name: '합금 소재 A형 · 형태 가 (임가공)', vendor: '임가공업체 P' },
+      { code: 'NR-02-0102', name: '합금 소재 B형 · 형태 가 (임가공)', vendor: '임가공업체 P' },
+      { code: 'NR-01-0202', name: '합금 소재 A형 · 형태 나 (임가공)', vendor: '임가공업체 Q' }
     ]
   };
 
@@ -68,8 +63,10 @@
   }
 
   function clearAll() {
-    Object.keys(KEYS).forEach(function (k) { try { root.localStorage.removeItem(KEYS[k]); } catch (e) { /* 무시 */ } });
-    Object.keys(root.ErpData.KEYS).forEach(function (k) { try { root.localStorage.removeItem(root.ErpData.KEYS[k]); } catch (e) { /* 무시 */ } });
+    Object.keys(KEYS).map(function (k) { return KEYS[k]; }).concat(OLD_KEYS).forEach(function (key) {
+      try { root.localStorage.removeItem(key); } catch (e) { /* 무시 */ }
+    });
+    root.ErpData.clearAll();
   }
 
   root.SampleData = { KEYS: KEYS, fill: fill, clearAll: clearAll };
