@@ -324,6 +324,23 @@ td select.field { min-width: 132px; }
 .detail-row li + li { margin-top: var(--s1); }
 .main-content code { font-family: var(--font-mono); font-size: 13px; background: var(--surface); padding: 1px 4px; border-radius: 3px; }
 
+/* ── 5-13 명함·서명 미리보기 ────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s3); margin: var(--s3) 0; }
+.form-grid label { display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.form-grid .check-label { flex-direction: row; align-items: center; gap: var(--s2); min-height: 44px; font-weight: 400; cursor: pointer; }
+.check-label input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+/* 그림은 인쇄물이라 다크 모드에서도 흰 바탕 (design.md 2-2a) */
+.paper-stage {
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s3); margin: var(--s3) 0;
+  background: var(--paper); border: 1px solid var(--paper-line); border-radius: var(--radius-card);
+}
+.main-content .paper-stage__label { margin: 0; font-size: 13px; color: var(--paper-muted); }
+.paper-canvas { display: block; width: 100%; height: auto; }
+.paper-canvas--card { max-width: 532px; border: 1px solid var(--paper-line); }
+.paper-canvas--signature { max-width: 600px; }
+
 /* ── 유틸리티 ───────────────────────────────────────────── */
 .text-muted { color: var(--text-muted); }
 .badge--muted { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }

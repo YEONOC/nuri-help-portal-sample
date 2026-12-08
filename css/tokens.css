@@ -29,6 +29,14 @@
   --demo-banner-bg:   #FFF4DB;
   --demo-banner-text: #8A5A00;
 
+  /* ── 색: 인쇄물 고정 (명함·서명 그림, design.md 2-2a) ── */
+  /* 다크 모드에서도 바꾸지 않음 — 아래 다크 모드 규칙에 넣지 않는다 */
+  --paper:        #FFFFFF;
+  --paper-ink:    #1B2430;
+  --paper-muted:  #5A6676;
+  --paper-accent: #1F5FAD;
+  --paper-line:   #D5DBE3;
+
   /* ── 간격 단위 ───────────────────────────────────────── */
   --s1: 4px;
   --s2: 8px;
