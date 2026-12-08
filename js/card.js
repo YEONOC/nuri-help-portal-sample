@@ -137,17 +137,18 @@
 
     cv.setAttribute('aria-label', (ko ? '명함 앞면: ' : '명함 뒷면: ') + [
       ko ? FIXED.koCompany : FIXED.enCompany, title, ko ? v.koName : v.enName,
-      (ko ? '휴대폰 ' : 'Mobile ') + mobile, (ko ? '이메일 ' : 'E-mail ') + v.email,
+      mobile ? (ko ? '휴대폰 ' : 'Mobile ') + mobile : '', v.email ? (ko ? '이메일 ' : 'E-mail ') + v.email : '',
       (ko ? '대표전화 ' : 'Tel ') + tel, (ko ? '팩스 ' : 'Fax ') + fax, ko ? FIXED.koAddr : FIXED.enAddr
     ].filter(Boolean).join(', '));
   }
 
-  /* ── 대표메일 서명 (투명 배경) ─────────────────────────────── */
+  /* ── 대표메일 서명 (흰 바탕: 다크 모드 메일에서도 글자가 보이게) ── */
   function drawSignature(cv, email, shrunk) {
     var ctx = cv.getContext('2d');
     var c = colors();
     var x = 40, maxW = SIG_W - x - 40;
-    ctx.clearRect(0, 0, SIG_W, SIG_H);
+    ctx.fillStyle = c.paper;
+    ctx.fillRect(0, 0, SIG_W, SIG_H);
     ctx.fillStyle = c.accent;
     ctx.fillRect(0, 40, 8, 220);
     ctx.font = '700 44px ' + family();
@@ -185,8 +186,13 @@
     var shrunk = [];
     drawCard($('cv-front'), 'front', v, shrunk);
     drawCard($('cv-back'), 'back', v, shrunk);
-    $('card-fit').textContent = fitMessage(shrunk,
-      v.mobile.unknown ? '휴대폰 번호 모양을 알아보지 못해 입력한 그대로 넣었어요. 010으로 시작하는 숫자 10~11자리인지 확인해 주세요.' : '');
+    var empty = [];
+    if (!v.koName) empty.push('국문 이름');
+    if (!v.enName) empty.push('영문 이름');
+    $('card-fit').textContent = fitMessage(shrunk, [
+      v.mobile.unknown ? '휴대폰 번호 모양을 알아보지 못해 입력한 그대로 넣었어요. 010으로 시작하는 숫자 10~11자리인지 확인해 주세요.' : '',
+      empty.length ? empty.join('·') + '이 비어 있어요. 이름 없이 그려져요.' : ''
+    ].filter(Boolean).join(' '));
   }
   function updateSignature() {
     var shrunk = [];
@@ -220,6 +226,8 @@
     both.width = CARD_W;
     both.height = CARD_H * 2 + GAP;
     var ctx = both.getContext('2d');
+    ctx.fillStyle = colors().line; // 두 면 사이 틈을 투명으로 두지 않음 (뷰어에 따라 검은 띠로 보임)
+    ctx.fillRect(0, 0, both.width, both.height);
     ctx.drawImage($('cv-front'), 0, 0);
     ctx.drawImage($('cv-back'), 0, CARD_H + GAP);
     download(both, base + '_앞뒷면.png');
